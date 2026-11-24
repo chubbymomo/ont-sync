@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: ${ONT_SYNC_ENV_FILE:-/docker/ont-sync/ont-sync.env}
+    ports:
+      - "127.0.0.1:8110:8110"
+    volumes:
+      - ${ONT_SYNC_DATA_DIR:-/docker/ont-sync/data}:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
