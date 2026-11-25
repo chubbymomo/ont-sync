@@ -171,3 +171,13 @@ test('write tools queue changes the app pulls and acknowledges', async () => {
   const history = await call('list_pending_changes');
   assert.deepEqual(history.data.map((h: { status: string }) => h.status).sort(), ['applied', 'cancelled']);
 });
+
+test('a gzipped snapshot from the app is accepted', async () => {
+  const { gzipSync } = await import('node:zlib');
+  const res = await fetch(base + '/api/v1/snapshot', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${APP_TOKEN}`, 'Content-Type': 'application/json', 'Content-Encoding': 'gzip' },
+    body: gzipSync(Buffer.from(JSON.stringify(fixture()))),
+  });
+  assert.equal(res.status, 200, await res.clone().text());
+});
